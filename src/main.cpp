@@ -1,19 +1,47 @@
-cmake_minimum_required(VERSION 3.21)
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64")
-set(CMAKE_CXX_VISIBILITY_PRESET hidden)
+#include <Geode/Geode.hpp>
+#include <Geode/modify/PlayLayer.hpp>
+#include <Geode/modify/CCParticleSystemQuad.hpp>
+#include <Geode/modify/GameObject.hpp>
 
-project(PotatoOptimization VERSION 0.2.0)
+using namespace geode::prelude;
 
-file(GLOB SOURCES src/*.cpp)
-add_library(${PROJECT_NAME} SHARED ${SOURCES})
+// Valores efectivos para el nivel actual. Se fijan una vez al entrar al nivel,
+// así no se pueden cambiar a mitad de un intento.
+static bool s_noGlow = false;
+static bool s_noParticles = false;
+static bool s_hideDeco = false;
 
-if (NOT DEFINED ENV{GEODE_SDK})
-    message(FATAL_ERROR "Unable to find Geode SDK! Please define GEODE_SDK environment variable to point to Geode")
-endif()
+class $modify(PotatoPlayLayer, PlayLayer) {
+	bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
+		auto mod = Mod::get();
+		bool safe = mod->getSettingValue<bool>("pointercrate-mode");
 
-add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
+		s_noGlow = mod->getSettingValue<bool>("disable-glow");
+		s_noParticles = !safe && mod->getSettingValue<bool>("disable-particles");
+		s_hideDeco = !safe && mod->getSettingValue<bool>("hide-decoration");
 
-setup_geode_mod(${PROJECT_NAME})
-  
+		return PlayLayer::init(level, useReplay, dontCreateObjects);
+	}
+};
+
+class $modify(PotatoParticles, CCParticleSystemQuad) {
+	void draw() {
+		if (s_noParticles && PlayLayer::get()) return;
+		CCParticleSystemQuad::draw();
+	}
+};
+
+class $modify(PotatoObject, GameObject) {
+	void addGlow(gd::string frame) {
+		if (s_noGlow && PlayLayer::get()) return;
+		GameObject::addGlow(frame);
+	}
+
+	void setVisible(bool visible) {
+		if (s_hideDeco && m_isDecoration && PlayLayer::get()) {
+			GameObject::setVisible(false);
+			return;
+		}
+		GameObject::setVisible(visible);
+	}
+};
