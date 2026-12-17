@@ -1,0 +1,37 @@
+{
+	"geode": "4.0.0",
+	"gd": {
+		"android": "*"
+	},
+	"id": "akoroy.potato-optimization",
+	"name": "Potato Optimization",
+	"version": "v0.2.0",
+	"developer": "akoroy",
+	"description": "Optimizaciones visuales para teléfonos de gama baja, con un modo seguro pensado para records de Pointercrate.",
+	"settings": {
+		"pointercrate-mode": {
+			"name": "Modo Pointercrate (seguro)",
+			"description": "Si está activado, SOLO se aplican las opciones de la sección segura. Las opciones agresivas se ignoran. Los cambios se aplican al entrar al nivel, no a mitad de intento.",
+			"type": "bool",
+			"default": true
+		},
+		"disable-glow": {
+			"name": "Desactivar glow",
+			"description": "Quita el glow de los objetos. Es el mismo efecto que el Low Detail Mode del juego, que Pointercrate acepta. Aplica al entrar al nivel.",
+			"type": "bool",
+			"default": true
+		},
+		"disable-particles": {
+			"name": "[Agresivo] Desactivar partículas",
+			"description": "No dibuja partículas dentro del nivel. Solo funciona con el Modo Pointercrate apagado. No lo uses en records sin confirmar con el staff.",
+			"type": "bool",
+			"default": false
+		},
+		"hide-decoration": {
+			"name": "[Agresivo] Ocultar decoración",
+			"description": "Oculta objetos decorativos. Solo funciona con el Modo Pointercrate apagado. Pointercrate lo trata como un LDM que altera el nivel: NO usar en records.",
+			"type": "bool",
+			"default": false
+		}
+	}
+}
