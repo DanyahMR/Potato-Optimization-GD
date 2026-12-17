@@ -12,18 +12,22 @@ static bool s_noParticles = false;
 static bool s_hideDeco = false;
 
 class $modify(PotatoPlayLayer, PlayLayer) {
-	bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
+	bool init(GJGameLevel* level, bool dontCreateObjects) {
 		auto mod = Mod::get();
 		bool safe = mod->getSettingValue<bool>("pointercrate-mode");
 
+		// Seguro: equivale al Low Detail Mode del juego.
 		s_noGlow = mod->getSettingValue<bool>("disable-glow");
+
+		// Agresivo: solo con el Modo Pointercrate apagado.
 		s_noParticles = !safe && mod->getSettingValue<bool>("disable-particles");
 		s_hideDeco = !safe && mod->getSettingValue<bool>("hide-decoration");
 
-		return PlayLayer::init(level, useReplay, dontCreateObjects);
+		return PlayLayer::init(level, dontCreateObjects);
 	}
 };
 
+// Partículas: solo dentro de un nivel (los menús no se tocan).
 class $modify(PotatoParticles, CCParticleSystemQuad) {
 	void draw() {
 		if (s_noParticles && PlayLayer::get()) return;
@@ -32,11 +36,13 @@ class $modify(PotatoParticles, CCParticleSystemQuad) {
 };
 
 class $modify(PotatoObject, GameObject) {
-	void addGlow(gd::string frame) {
+	// Glow: no se crea el sprite de glow del objeto.
+	void addGlow(std::string frame) {
 		if (s_noGlow && PlayLayer::get()) return;
 		GameObject::addGlow(frame);
 	}
 
+	// Decoración: fuerza invisibles los objetos sin hitbox.
 	void setVisible(bool visible) {
 		if (s_hideDeco && m_isDecoration && PlayLayer::get()) {
 			GameObject::setVisible(false);
